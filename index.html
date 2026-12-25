@@ -485,7 +485,7 @@ const paisaje12=(()=>{
  }
  // Cada tramo comparte la misma distribución en los dos motores.
  function plan(start,end,emit){
-  if(filo14()){
+  if(filo14()&&!tour97){
    for(let a=20*floor(start/20);a<end;a+=20){
     if(!cliff14(a))emit(129,a,1,7.4,17,5.5,true);
     if(!cliff14(a)&&a%40===0)emit(124,a,-1,7.35,18,6,true);
@@ -495,9 +495,9 @@ const paisaje12=(()=>{
    return
   }
 
-  if(!race97){
+  if(!race97||tour97){
    for(let side of [-1,1])for(let a=20*floor((start-12)/20);a<end+12;a+=20){
-    const city=mod(floor((a+10)/stretch),13);
+    const city=muni97(a+10);
     const f=mod(floor(a/40)+(side>0?2:0)+city,6);
     let k=city===9&&f<4?116:[117,116,117,118,116,118][f];
     emit(k,a+10,side,9.65,21.6,8.3+.75*sin(a*.11+side),true)
@@ -509,12 +509,12 @@ const paisaje12=(()=>{
     const i=base+z;if(i<start||i>=end)return;
     emit(n,i,s,d,w,h,b,y)
    };
-   put(!race97&&j%13===0?128:129,13,far,7.15,17,5.65,true);
+   put((!race97||tour97)&&muni97(base)===0?128:129,13,far,7.15,17,5.65,true);
    put(127,5,near,7.55,2.35,3.14,false,.22);
    put(126,34,far,8.15,5.45,2.18,false,.47);
    put(124,51,near,7.65,19,6.35,true);
    put(125,63,far,7.6,3.05,4.07);
-   const arc=!race97&&j%3===2;
+   const arc=(!race97||tour97)&&j%3===2;
    if(arc){
     put(123,96,1,7.45,17.4,9.6,true);
     put(127,96,-1,7.65,2.45,3.27);
@@ -798,7 +798,11 @@ const kit5=(()=>{
  update();queueMicrotask(boards);return {boards,mount,profile,commit,record,frame,reset(){time=0}}
 })();
 
-let race97=null,roadMode97=null;const route=[
+let race97=null,roadMode97=null,tour97=false;
+// Tour online: 7 municipios en 24 tramos de 250 m (índices de route)
+const TOURM97=[0,0,0,0,2,2,2,2,6,6,6,7,7,7,5,5,5,5,11,11,11,12,12,12];
+const muni97=s=>tour97?TOURM97[Math.max(0,Math.min(23,Math.floor(s/250)))]:((Math.floor(s/250)%13)+13)%13;
+const route=[
  ['MOCOA','Cascada Fin del Mundo',2],
  ['SAN FRANCISCO','Valle de Sibundoy',3],
  ['SIBUNDOY','Parque de la Interculturalidad',9],
@@ -895,10 +899,10 @@ const SUZG97=(()=>{
 const SUZZ97=[['RECTA DE META',0],['CURVA 1',215],['CURVA 2',262],['CURVA 3',322],['CURVA 4',360],['CURVA 5',392],['CURVA 6',424],['CURVA 7',456],['DUNLOP',540],['DEGNER',650],['HORQUILLA',800],['200R',950],['SPOON',1075],['RECTA TRASERA',1215],['130R',1550],['CASIO TRIANGLE',1680],['RECTA DE META',1760]];
 // Filo de Hambre · trazado ficticio, distancias en metros
 const filo14=()=>race97==='filo',falls14=[1365,1750,2210,3965,5245];
-const wet14=s=>falls14.some(z=>s>=z-5&&s<z+22);
-function mist14(s){s*=2;return ease((s-5700)/1800)*(1-ease((s-9040)/1930))}
-function bank14(s){s*=2;return .176327*ease((s-11420)/68)*ease((11680-s)/68)-.08*ease((s-2600)/55)*ease((2840-s)/55)}
-function cliff14(s){return s>=1060&&s<5890}
+const wet14=s=>!tour97&&falls14.some(z=>s>=z-5&&s<z+22);
+function mist14(s){if(tour97)return 0;s*=2;return ease((s-5700)/1800)*(1-ease((s-9040)/1930))}
+function bank14(s){if(tour97)return 0;s*=2;return .176327*ease((s-11420)/68)*ease((11680-s)/68)-.08*ease((s-2600)/55)*ease((2840-s)/55)}
+function cliff14(s){return !tour97&&s>=1060&&s<5890}
 function filoTrack14(){
  // centro, longitud, giro en grados, número de curva principal
  const layout=[[265,175,60],[650,150,-180,1],[1010,201,86],[1420,169,180,2],[1770,182,-90],[2080,215,76],[2370,164,54],[2710,144,-156,3],[3120,226,95],[3540,160,-64],[3950,218,[78,-78],4],[4410,187,86],[4830,204,-90],[5250,134,173,5],[5730,205,-112],[6130,172,65],[6550,194,-95,6],[6980,246,98],[7470,200,-75],[7920,280,72,7],[8380,200,-80],[8840,192,76],[9310,228,[-70,70],8],[9800,221,-85],[10480,205,102],[11020,195,-62],[11550,210,159,9]];
@@ -910,7 +914,7 @@ function filoTrack14(){
  });
  return {lap:6000,rpS0:115,corners,parts:corners.flatMap(c=>c.parts),grade:[],zones:[['LA TEBAIDA',0],['LAS CASCADAS',1200],['EL ABISMO',2400],['LA NEBLINA',3600],['FILO DE HAMBRE',4800],['EL MIRADOR',5870]]}
 }
-function slope14(s){s*=2;
+function slope14(s){if(tour97)return 0;s*=2;
  if(s<=0||s>=12000)return 0;
  return ease(s/90)*ease((12000-s)/175)*(.073+.032*sin(s/274)+.022*sin(s/119)-.116*ease((s-6450)/120)*ease((6900-s)/125)+.077*ease((s-2530)/100)*ease((2910-s)/100))
 }
@@ -935,9 +939,9 @@ function gradeNord97(z){if(filo14())return slope14(z);
  for(const t of NORDG97)if(m>t[0]&&m<t[1])g+=t[2]*ease((m-t[0])/14)*ease((t[1]-m)/14);
  return g
 }
-function setRaceMode97(m){race97=m;document.body.classList.toggle("race97",!!m);if(m)applyTrack97(m);track.length=1}
+function setRaceMode97(m){if(tour97){tour97=false;roadMode97=null}race97=m;document.body.classList.toggle("race97",!!m);if(m)applyTrack97(m);track.length=1}
 function fmtT97(t){t=max(0,t);const m=floor(t/60),s=t-m*60;return m+':'+(s<10?'0':'')+s.toFixed(1)}
-function raceTown97(p){const m=mod(p.s,NORD_LAP97);let n=ZONES97[0][0];for(const z of ZONES97)if(m>=z[1])n=z[0];return n}
+function raceTown97(p){if(tour97)return route[muni97(p.s)][0];const m=mod(p.s,NORD_LAP97);let n=ZONES97[0][0];for(const z of ZONES97)if(m>=z[1])n=z[0];return n}
 
 // ---- Poderes del GP DE LIMÓN: 0 TURBO · 1 RAYO · 2 ESCUDO (jugador y rivales) ----
 const RP_N=30,RP_L=[-3.3,0,3.3];let RP_GAP=Math.round(NORD_LAP97/10),RP_S0=100;
@@ -1061,7 +1065,7 @@ function fmtMs97(t){t=max(0,t);const m=floor(t/60),s=t-m*60;return m+':'+(s<10?'
 // ---- Final estilo Mario Kart 64: el kart sigue andando, resultados y luego tabla de puntos ----
 const PTS97=[9,6,3,1,0,0],gpPts97={};
 let cupTrack97=0;const CUP97=['nord','suz'];
-function cupName97(){if(filo14())return 'FILO DE HAMBRE';return 'GP DE LIMÓN · PISTA '+(cupTrack97+1)}
+function cupName97(){if(tour97)return 'TOUR PUTUMAYO';if(filo14())return 'FILO DE HAMBRE';return 'GP DE LIMÓN · PISTA '+(cupTrack97+1)}
 function cupAdvance97(){
  if(state!=='end'||!p.race)return;
  if(cupTrack97<CUP97.length-1){cupTrack97++}else{cupTrack97=0;for(const k in gpPts97)delete gpPts97[k]}
@@ -1266,7 +1270,7 @@ function raceHud97(p){
 }
 function raceDesc97(p,end){
  if(filo14()){
-  id('desc').innerHTML=end?'<strong>LA TEBAIDA → EL MIRADOR</strong><br>6 km · '+fmtMs97(p.race.total)+'<br>'+ (p.race.finalPos===1?'¡Ganaste el sprint!':'Puesto '+p.race.finalPos+' de 6'):'Sprint · '+raceTown97(p)+'<br>'+max(0,6-p.s/1000).toFixed(2)+' km para la meta';
+  id('desc').innerHTML=end?'<strong>'+(tour97?'MOCOA → PUERTO LEGUÍZAMO':'LA TEBAIDA → EL MIRADOR')+'</strong><br>6 km · '+fmtMs97(p.race.total)+'<br>'+ (p.race.finalPos===1?'¡Ganaste el sprint!':'Puesto '+p.race.finalPos+' de 6'):'Sprint · '+raceTown97(p)+'<br>'+max(0,6-p.s/1000).toFixed(2)+' km para la meta';
   if(end)id('go').textContent='GRANDES PREMIOS';
   return
  }
@@ -1304,12 +1308,12 @@ function steerAt(raw,zero){let a=mod(raw-zero+PI/2,PI)-PI/2;return sign(a)*clamp
 
 // V13 | Las zonas de río siguen el kilometraje del Tour en ambas direcciones.
 function port13(s){
- if(race97||s<0)return false;
- const k=mod(floor(s/stretch),13);
+ if(race97&&!tour97||s<0)return false;
+ const k=muni97(s);
  return k===6||k===7||k===11||k===12
 }
 function hull13(s){
- if(race97||s<0)return 0;
+ if(race97&&!tour97||s<0)return 0;
  const d=mod(s,stretch),here=port13(s);
  if(d<8&&here!==port13(s-d-1))return here?ease(d/8):1-ease(d/8);
  return here?1:0
@@ -1345,11 +1349,11 @@ function sea13(T){
  const amber=new T.MeshBasicMaterial({color:0xffbf22}),ivory=new T.MeshBasicMaterial({color:0xfffdf1});
  const ring=new T.CylinderGeometry(.17,.24,.27,8),cap=new T.CylinderGeometry(.12,.17,.135,8);
  function channel(world,begin,end){
-  if(race97)return;
+  if(race97&&!tour97)return;
   for(let n=0;n<2;n++){
    const v=[],uv=[],idx=[];
    for(let i=begin;i<end;i++){
-    if(!port13(i)||Number(mod(floor(i/250),13)===12)!==n)continue;
+    if(!port13(i)||Number(muni97(i)===12)!==n)continue;
     const b=v.length/3;
     for(const z of [i,i+1])for(const side of [-1,1]){
      const t=point(z,side*5.88);v.push(t.x,t.y+.022,t.z);uv.push(side>0?1:0,z/12)
@@ -1436,7 +1440,7 @@ function sea13(T){
  return {move,channel,time(){for(const r of rivers)r.map.offset.y=clock*.12}}
 }
 function waterLite13(c,i,proj,poly,row){
- const night=mod(floor(i/250),13)===12;
+ const night=muni97(i)===12;
  row(-5.86,5.86,night?'#0a3852':'#09798b');
  for(let s of [-1,1]){
   row(s*3.7,s*5.83,night?'#125067':'#108f94');
@@ -1489,7 +1493,7 @@ function stern13(c,w,u,color,v,air,main){
 function ground97(s,l=0){
  if(port13(s))return 1;
  if(Math.abs(l)>4.62)return 3;
- if(race97)return filo14()&&wet14(s)?1:0;
+ if(race97&&!tour97)return filo14()&&wet14(s)?1:0;
  let m=s%500;
  return m>=98&&m<160?1:m>=290&&m<384?2:0
 }
@@ -1681,6 +1685,7 @@ function step(p,dt,u,gas,brake,hand=false){
  }else if(abs(p.lat)<5.05)p.blocked=0;
  p.best=max(p.best,p.s);let level=1+floor(p.s/250);
  if(!p.race&&level!==p.lvl){p.lvl=level;alertRace(p,port13(p.s)?(port13(p.s-1)?'NAVEGANDO · ':'BOTE · ')+route[(level-1)%13][0]:port13(p.s-1)?'KART · '+route[(level-1)%13][0]:route[(level-1)%13][1],620);p.notice=1.8}
+ if(tour97&&p.race){const l=muni97(p.s)+1;if(l!==p.lvl){p.lvl=l;alertRace(p,(port13(p.s)?'BOTE · ':'')+route[l-1][0],620);p.notice=1.8}}
  chaseView(p,dt);
  if(p.race)raceStep97(p,dt,front);else{
  for(let b of p.rivals){
@@ -1844,10 +1849,10 @@ function sky(p,menu){
 // One roadside landmark per municipality, in route order. Repeat on every lap.
 const townArt=[20,37,28,32,30,30,36,36,35,34,36,29,39];
 function landmarks(begin,end){
- if(race97)return [];
+ if(race97&&!tour97)return [];
  let list=[];
  for(let j=max(0,floor((begin-30)/stretch));j*stretch+30<=end;j++){
-  let s=j*stretch+30,side=j%2?1:-1,id=townArt[j%townArt.length],img=images['hito'+id];
+  let s=j*stretch+30,side=j%2?1:-1,id=townArt[(tour97?muni97(s):j)%townArt.length],img=images['hito'+id];
   if(s<begin||!img?.naturalWidth)continue;
   let ratio=img.naturalWidth/img.naturalHeight,h=min(5.8,13.6/ratio),w=h*ratio;
   list.push({s,side,id,img,h,w,l:side*(6.2+.46*w)})
@@ -1857,7 +1862,7 @@ function landmarks(begin,end){
 // Shared planting plan for both cameras. Index by track distance so rebuilding
 // a section never moves a tree, even when driving in reverse.
 function gardens(i,side,nearby,draw){if(filo14()&&cliff14(i))return;
- if(race97){
+ if(race97&&!tour97){
   const k=i/4,so=side>0?1:0;
   let kmax=0,pos=0,neg=0;                                          // curvatura máxima en ±8 m (+ = derecha)
   for(let d=-8;d<=8;d+=4){const b=bend(i+d);kmax=Math.max(kmax,Math.abs(b));if(b>.004)pos=1;if(b<-.004)neg=1}
@@ -2782,7 +2787,7 @@ function rebuild(start){
    mesh(geo,chumbeMats[race97?3:((k%4)+4)%4],world)
   }
  }
- ribbon(-5.15,5.15,0,0,roadMat);hydro13.channel(world,begin,end);if(filo14())pass14(begin,end);
+ ribbon(-5.15,5.15,0,0,roadMat);hydro13.channel(world,begin,end);if(filo14()&&!tour97)pass14(begin,end);
  if(race97)for(let k=Math.max(0,Math.ceil((begin-3)/NORD_LAP97));k*NORD_LAP97<=end+3;k++){
   if(!finishMat97){const t=texture(128,32,c=>{for(let r=0;r<4;r++)for(let u=0;u<16;u++){c.fillStyle=(u+r)%2?'#111':'#fff';c.fillRect(u*8,r*8,8,8)}});finishMat97=new T.MeshBasicMaterial({map:t,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2})}
   const s0=k*NORD_LAP97-1.3,NU=16,NR=4,v=[],uv=[],ind=[];
@@ -4889,7 +4894,7 @@ function result17(){
   d.title=p.score+' PTS';d.ribbon=route[(p.lvl-1)%13][0];
   d.lines=[p.count+' rebases   ·   '+floor(p.best)+' m   ·   Récord '+best+' pts','Vuelta '+(1+floor((p.lvl-1)/13))+'   ·   Municipio '+(1+(p.lvl-1)%13)+' / 13',p.hits?'Jaguares   −'+p.hits*500+' pts   ·   −'+p.hits*5+' s':'Sin impactos con jaguares'];
  }else if(sprint){
-  if(R.duel)d.mode='ONLINE · '+R.nPlayers+' PILOTOS';d.title='P'+R.finalPos+(R.duel?' / '+R.nPlayers:' / 6');d.ribbon='LA TEBAIDA → EL MIRADOR';
+  if(R.duel)d.mode='ONLINE · '+R.nPlayers+' PILOTOS';d.title='P'+R.finalPos+(R.duel?' / '+R.nPlayers:' / 6');d.ribbon=tour97?'MOCOA → PUERTO LEGUÍZAMO':'LA TEBAIDA → EL MIRADOR';
   d.lines=[R.duel?'6 KM   ·   '+R.nPlayers+' PILOTOS':'SPRINT   ·   6 KM',fmtMs97(R.total),R.finalPos===1?'¡Ganaste el sprint!':'Puesto '+R.finalPos+(R.duel?' de '+R.nPlayers:' de 6')];
  }else{
   const c=champ97(p),n=clamp(c.pos,1,6);d.cup=n;d.title=n===1?'¡CAMPEÓN!':'P'+n+' / 6';d.ribbon=TROPHY97_N[n-1];
@@ -5059,6 +5064,7 @@ body.filo14 #panel.config97 #modes6 #duo20{display:flex;background:linear-gradie
 <div id="choice20"><button id="create20">CREAR SALA GRATIS</button><br>
 <input id="code20" placeholder="Código" maxlength="10" autocomplete="off" spellcheck="false" aria-label="Código de sala"> <button id="join20">UNIRME</button></div>
 <div id="num20"></div>
+<label id="maplab20" style="display:block;margin:8px 0">CIRCUITO <select id="map20"><option value="0">FILO DE HAMBRE</option><option value="1">TOUR PUTUMAYO</option></select></label>
 <div id="roster20"></div><button id="start20" hidden>INICIAR CARRERA</button>
 <p id="status20" aria-live="polite"></p>
 <button id="exit20">VOLVER</button>
@@ -5079,7 +5085,7 @@ const duel20=(()=>{
   shut(z)
  }
  function reset(message){
-  choice.hidden=false;num.textContent='';listEl.innerHTML='';startBtn.hidden=true;msg(message);
+  choice.hidden=false;id('map20').disabled=false;num.textContent='';listEl.innerHTML='';startBtn.hidden=true;msg(message);
   if(!room.open)room.showModal()
  }
  function quit(reason){
@@ -5132,11 +5138,11 @@ const duel20=(()=>{
  function startRace(z){
   if(z.started||!z.peers.size||![...z.peers.values()].every(v=>v.ready))return;
   const at=now()+4500;z.goRoster=rosterOf(z);
-  send(z,'go',{at,roster:z.goRoster});begin(z,at)
+  send(z,'go',{at,tour:z.tour,roster:z.goRoster});begin(z,at)
  }
  function begin(z,time){
   if(z.started)return;
-  z.started=true;z.zero=time;z.seen=now();room.close();clear();start(false);
+  z.started=true;z.zero=time;z.seen=now();room.close();clear();if(z.tour){tour97=true;roadMode97=null;track.length=1}else if(tour97)setRaceMode97('filo');start(false);
   if(state!=='play'||!p.race)return lost('No se pudo iniciar. Vuelve a entrar.');
   const list=(z.goRoster||rosterOf(z)).slice().sort((a,b)=>a.slot-b.slot).slice(0,MAXP),n=list.length,lanes=LANES[n]||LANES[2];
   const ix=Math.max(0,list.findIndex(e=>e.id===z.me));
@@ -5174,14 +5180,14 @@ const duel20=(()=>{
     v={id:m.from,slot,...pilot(m),seen:t,ready:false,latest:-Infinity,seq:0,b:null,sample:null};z.peers.set(m.from,v)
    }
    v.seen=t;z.seen=t;
-   send(z,'invite',{...z.pilot,slot:v.slot,roster:rosterOf(z)},m.from);
+   send(z,'invite',{tour:z.tour,...z.pilot,slot:v.slot,roster:rosterOf(z)},m.from);
    send(z,'roster',{roster:rosterOf(z)});ui(z);
    msg('Pilotos en la sala: '+(z.peers.size+1)+' / '+MAXP);
    return
   }
   if(m.k==='full'&&!z.host&&!z.hostId)return lost(m.why==='started'?'Esa sala ya inició la carrera.':'La sala ya tiene 4 pilotos.');
   if(m.k==='invite'&&!z.host&&!z.hostId){
-   z.hostId=m.from;z.slot=m.slot;z.paired=t;z.seen=t;
+   z.hostId=m.from;z.tour=!!m.tour;id('map20').value=z.tour?'1':'0';id('map20').disabled=true;z.slot=m.slot;z.paired=t;z.seen=t;
    z.peers.set(m.from,{id:m.from,slot:0,...pilot(m),seen:t,latest:-Infinity,seq:0,b:null,sample:null});
    syncRoster(z,m.roster);msg('Sincronizando con '+z.peers.get(m.from).nick+'…');ui(z);return
   }
@@ -5275,7 +5281,7 @@ const duel20=(()=>{
   }
   const r=z.r;
   if(r.done&&!r.settled)trySettle(z,t);
-  if(z.host&&!z.got)send(z,'go',{at:z.zero,roster:z.goRoster});
+  if(z.host&&!z.got)send(z,'go',{at:z.zero,tour:z.tour,roster:z.goRoster});
   if(!z.got&&t>z.zero-350)return lost('No se confirmó la salida. Intenten de nuevo.');
   if(t-z.seen>8500)return lost('Se perdió la conexión con los rivales.');
   for(const v of z.peers.values())if(v.b&&!v.gone&&t-v.seen>8500){v.gone=true;v.b.gone=true}
@@ -5287,7 +5293,7 @@ const duel20=(()=>{
   if(!/^[0-9A-F]{8}$/.test(key))return msg('Escribe los 8 caracteres del código.');
   kit5.commit();choice.hidden=true;msg('Conectando…');
   const ws=new WebSocket(cloud10.duelURL),t=now();
-  const z=q={ws,topic:'realtime:fxrro20-'+key,me:rand(),host,ref:1,heart:t,born:t,seen:t,pilot:pilot(kit5.profile()),sent:-1000,best:Infinity,samples:0,out:0,peers:new Map(),slot:0,hostId:null,offset:0,open:false,started:false,dying:0,full:0};
+  const z=q={tour:host&&id('map20').value==='1',ws,topic:'realtime:fxrro20-'+key,me:rand(),host,ref:1,heart:t,born:t,seen:t,pilot:pilot(kit5.profile()),sent:-1000,best:Infinity,samples:0,out:0,peers:new Map(),slot:0,hostId:null,offset:0,open:false,started:false,dying:0,full:0};
   ws.onopen=()=>{if(q===z)raw(z,'phx_join',{config:{broadcast:{self:false,ack:false},presence:{enabled:false},private:false,postgres_changes:[]}},'1')};
   ws.onmessage=e=>{
    if(q!==z&&!z.dying)return;
