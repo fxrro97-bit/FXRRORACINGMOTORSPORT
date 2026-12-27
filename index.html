@@ -312,7 +312,7 @@ article,#right:before{font-size:2.35vw}article{padding:1vh 2vw}article b{font-si
 <div id=gpres97 hidden></div>
 <div id=status10 role=status hidden style="position:fixed;bottom:0;right:0;z-index:110;background:#002821;color:#ffd262;padding:6px;pointer-events:none;font:14px Arial"></div><section id=panel hidden><div id=brand><canvas width=256 height=256 id=crest></canvas><strong>FXRRO<span>MOTOR SPORTS</span></strong></div><small id=label>COLOMBIA &nbsp; / &nbsp; 13 MUNICIPIOS</small>
 <h1 id=title>FXRRO <em>97</em></h1><div id=slogan>PUTUMAYO &nbsp; / &nbsp; JAGUAR 97</div><div id=desc><em>Usa las flechas para girar. Un toque corrige la trayectoria.</em><br>Sube el dedo desde GAS para derrapar en curva.<br>Elige una rampa para saltar. Cada rebase suma 3 s.</div><time id=stamp hidden></time>
-<div id=kit97><h2>CONFIGURA TU PILOTO</h2><div class=entry><label>NICK<input id=nick5 maxlength=12 placeholder="FXRRO" autocomplete=off spellcheck=false></label><label>NÚMERO<input id=num5 inputmode=numeric maxlength=2 placeholder="97" autocomplete=off></label></div><div class=cap>COLOR DEL TRAJE</div><div id=sw97></div></div><div id=modes6><button type=button id=duo20>ONLINE · hasta 4</button><button id=train6>ENTRENO</button><button id=rio13 type=button>RÍOS</button><button id=qual6><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="4" y="10" width="16" height="12" rx="2"/><path d="M7 10V7a5 5 0 0110 0v3M12 14v4"/></svg>CLASIFICACIÓN</button></div><button id=go disabled>Cargando Jaguar 97…</button>
+<div id=kit97><h2 id=ttl21>TU CUENTA</h2><div class=entry><label>NICK<input id=nick5 maxlength=12 placeholder="FXRRO" autocomplete=off spellcheck=false></label><label>NÚMERO<input id=num5 inputmode=numeric maxlength=2 placeholder="97" autocomplete=off></label></div><div id=acct21></div><div class=cap>COLOR DEL TRAJE</div><div id=sw97></div></div><div id=modes6><button type=button id=duo20>ONLINE · hasta 4</button><button id=train6>ENTRENO</button><button id=rio13 type=button>RÍOS</button><button id=qual6><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="4" y="10" width="16" height="12" rx="2"/><path d="M7 10V7a5 5 0 0110 0v3M12 14v4"/></svg>CLASIFICACIÓN</button></div><button id=go disabled>Cargando Jaguar 97…</button>
 <small id=help>Abre este archivo en Chrome con JavaScript habilitado.</small>
 <div id=opts><button id=toHome>‹ Menú</button><button id=download97 hidden>Descargar</button><button id=styleBtn aria-label="Cambiar estilo visual">Arcade</button><button id=quality>Gráficos · Auto</button><button id=mode>Sensor · No</button><button id=sound>Sonido · Sí</button><button id=reset hidden>Recolocar</button></div>
 
@@ -5059,6 +5059,7 @@ const raceEffects=(()=>{
   try{
    const n=checkLimit();if(n<0)return;
    error.textContent='Validando…';
+   const taken=await garage21.nickUsed();if(taken){error.textContent=taken+' Tu PIN sigue sin usar.';return}
    const msg=await cloud10.enter(value,mode);
    accepted=!msg;
    error.textContent=msg;
@@ -5223,7 +5224,6 @@ Promise.all(files.map(file=>new Promise(ok=>{
   id('label').innerHTML=m?'GRAN PREMIO &nbsp; / &nbsp; LIMÓN':tourTxt.label;
   id('slogan').innerHTML=m?'GP DE LIMÓN &nbsp; / &nbsp; 2 PISTAS':tourTxt.slogan;
   id('desc').innerHTML=m?'<em>3 vueltas · 5 rivales.</em><br>Recoge ráfagas, rayos, turbos y escudos a lo largo de la pista.<br>Llega en la mejor posición.':tourTxt.desc;
-  id('kit97').querySelector('h2').textContent=filo14()?'FILO DE HAMBRE · 6 KM':'CONFIGURA TU PILOTO';
   if(filo14())id('label').textContent='FILO DE HAMBRE  /  6 KM';if(!id('go').disabled)id('go').textContent='JUGAR'
  };
  const thumb97=(cv,m)=>{
@@ -5251,7 +5251,7 @@ Promise.all(files.map(file=>new Promise(ok=>{
   pick.innerHTML='<h2>ESCOGE TU PISTA</h2><div><button id=pickFilo20><b>FILO DE HAMBRE</b><small>6 KM · ABISMO Y CASCADAS</small></button><button id=pickTour20><b>TOUR PUTUMAYO</b><small>6 KM · 7 MUNICIPIOS · KART Y BOTE</small></button></div><button id=pickBack20>‹ VOLVER</button>';
   document.body.append(pick);
   window.pickTrack20=tour=>{pick.hidden=true;cupTrack97=0;for(const k in gpPts97)delete gpPts97[k];setRace('filo');show('tour');
-   if(tour){tour97=true;roadMode97=null;track.length=1;id('kit97').querySelector('h2').textContent=id('label').textContent='TOUR PUTUMAYO · 6 KM'}};
+   if(tour){tour97=true;roadMode97=null;track.length=1;id('label').textContent='TOUR PUTUMAYO · 6 KM'}};
   id('pickFilo20').onclick=()=>window.pickTrack20(false);id('pickTour20').onclick=()=>window.pickTrack20(true);
   id('pickBack20').onclick=()=>{pick.hidden=true};pick.onkeydown=e=>e.stopPropagation();
   id('filo14').onclick=()=>{pick.hidden=false};
@@ -5371,7 +5371,7 @@ function finale97(p,n,done){
   const gold=[TROPHY97_G[n-1],'#ffd24a','#fff1a8','#ffffff'];
   const conf=Array.from({length:44},(_,i)=>'<i style="left:'+(Math.random()*100).toFixed(1)+'%;background:'+gold[i%4]+';animation-duration:'+(3.5+Math.random()*3.5).toFixed(1)+'s;animation-delay:-'+(Math.random()*6).toFixed(1)+'s"></i>').join('');
   const rows=list.map((r,i)=>'<div class="fr'+(r.me?' me':'')+'" style="animation-delay:'+(.15+i*.12).toFixed(2)+'s"><em>'+(i+1)+'</em><u style="background:'+(r.c||'#777')+'">'+(r.num||'')+'</u><span>'+r.name+'</span><b>'+r.pts+'</b></div>').join('');
-  el.innerHTML='<div class=fz><div class=fhd><span>¡FELICITACIONES!</span></div><div class=fl>'+rows+'</div><div class=ftr><img src="'+TROPHY97[n-1]+'" alt=""></div><div class=fconf>'+conf+'</div>'+(R.newCar?'<div class=fnew21><small>¡'+(R.newSkin?'NUEVA PINTURA DESBLOQUEADA':R.newCar.length>1?'NUEVOS CARROS DESBLOQUEADOS':'NUEVO CARRO DESBLOQUEADO')+'!</small>'+R.newCar.join(' + ').toUpperCase()+'<i>'+(R.newCar.length>1?'Te esperan':'Te espera')+' en LA CARPA</i></div>':'')+'<div class=ftap>TOCA PARA CONTINUAR</div></div>'
+  el.innerHTML='<div class=fz><div class=fhd><span>¡FELICITACIONES!</span></div><div class=fl>'+rows+'</div><div class=ftr><img src="'+TROPHY97[n-1]+'" alt=""></div><div class=fconf>'+conf+'</div>'+(R.newCar?'<div class=fnew21><small>¡'+(R.newSkin?'NUEVA PINTURA DESBLOQUEADA':R.newCar.length>1?'NUEVOS CARROS DESBLOQUEADOS':'NUEVO CARRO DESBLOQUEADO')+'!</small>'+R.newCar.join(' + ').toUpperCase()+'<i>'+(!garage21.logged()?'Entra a tu cuenta en el menú para no perderlo':(R.newCar.length>1?'Te esperan':'Te espera')+' en LA CARPA')+'</i></div>':'')+'<div class=ftap>TOCA PARA CONTINUAR</div></div>'
  };
  el.onclick=()=>{
   const dt=performance.now()-t0;
@@ -5714,7 +5714,7 @@ const duel20=(()=>{
  const now=()=>performance.now(),rand=()=>Array.from(crypto.getRandomValues(new Uint8Array(4)),v=>v.toString(16).padStart(2,'0')).join('').toUpperCase();
  const MAXP=4,LANES={2:[-1.85,1.85],3:[-3,0,3],4:[-3.3,-1.1,1.1,3.3]};
  let q=null;
- const msg=s=>status.textContent=s;
+ const msg=s=>status.textContent=s,llave=n=>String(n||'').toUpperCase().normalize('NFD').replace(/[^A-Z0-9]/g,'');
  function pilot(m){return {nick:String(m.nick||'PILOTO').toUpperCase().replace(/[^A-Z0-9 ÁÉÍÓÚÜÑ_-]/g,'').slice(0,12),num:String(m.num||'97').replace(/\D/g,'').slice(0,2),color:/^#[0-9a-f]{6}$/i.test(m.color)?m.color:'',helm:/^#[0-9a-f]{6}$/i.test(m.helm)?m.helm:'',kart:/^[a-z0-9]{1,24}$/.test(m.kart||'')?m.kart:'',auto:Object.hasOwn(CARROS21,m.auto||'')?m.auto:''}}
  function shut(z){clearInterval(z.timer);try{z.ws.close()}catch(e){}}
  function stop(){
@@ -5815,8 +5815,10 @@ const duel20=(()=>{
    if(z.started){send(z,'full',{why:'started'},m.from);return}
    if(!v){
     if(z.peers.size>=MAXP-1){send(z,'full',{},m.from);return}
+    const who=pilot(m),same=n=>[z.pilot,...z.peers.values()].some(x=>llave(x.nick)===llave(n));
+    if(same(who.nick)){if(who.nick!=='FXRRO'){send(z,'full',{why:'nick'},m.from);return}let i=2;while(same('FXRRO '+i))i++;who.nick='FXRRO '+i}
     let slot=1;while([...z.peers.values()].some(x=>x.slot===slot))slot++;
-    v={id:m.from,slot,...pilot(m),seen:t,ready:false,latest:-Infinity,seq:0,b:null,sample:null};z.peers.set(m.from,v)
+    v={id:m.from,slot,...who,seen:t,ready:false,latest:-Infinity,seq:0,b:null,sample:null};z.peers.set(m.from,v)
    }
    v.seen=t;z.seen=t;
    send(z,'invite',{tour:z.tour,...z.pilot,slot:v.slot,roster:rosterOf(z)},m.from);
@@ -5824,7 +5826,7 @@ const duel20=(()=>{
    msg('Pilotos en la sala: '+(z.peers.size+1)+' / '+MAXP);
    return
   }
-  if(m.k==='full'&&!z.host&&!z.hostId)return lost(m.why==='started'?'Esa sala ya inició la carrera.':'La sala ya tiene 4 pilotos.');
+  if(m.k==='full'&&!z.host&&!z.hostId)return lost(m.why==='nick'?'Ya hay un piloto con ese nick en la sala. Escoge otro.':m.why==='started'?'Esa sala ya inició la carrera.':'La sala ya tiene 4 pilotos.');
   if(m.k==='invite'&&!z.host&&!z.hostId){
    z.hostId=m.from;z.tour=!!m.tour;z.slot=m.slot;z.paired=t;z.seen=t;
    z.peers.set(m.from,{id:m.from,slot:0,...pilot(m),seen:t,latest:-Infinity,seq:0,b:null,sample:null});
@@ -5951,7 +5953,8 @@ const duel20=(()=>{
   z.timer=setInterval(()=>tick(z),100)
  }
  id('duo20').onclick=()=>{if(state==='menu'&&filo14())reset('6 km · Hasta 4 pilotos · Sin PIN ni premios. Mantén el juego en pantalla durante la carrera.')};
- id('create20').onclick=()=>connect(true);id('join20').onclick=()=>connect(false);
+ let asking=false;const go=async host=>{if(q||asking)return;asking=true;kit5.commit();msg('Revisando tu nick…');const taken=await garage21.nickUsed();asking=false;if(!room.open||q)return;if(taken)return msg(taken);connect(host)};
+ id('create20').onclick=()=>go(true);id('join20').onclick=()=>go(false);
  startBtn.onclick=()=>{if(q&&q.host)startRace(q)};
  id('exit20').onclick=()=>quit();room.oncancel=e=>{e.preventDefault();quit()};
  room.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter'&&e.target===code){e.preventDefault();connect(false)}};
@@ -5988,6 +5991,11 @@ const duel20=(()=>{
 })();
 </script>
 <style>#pick20{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3vh;padding:3vh 4vw;background:radial-gradient(circle at 50% 0,#14533c,#03221a 75%);color:#fff;font-family:Arial,sans-serif}#pick20[hidden]{display:none}#pick20 h2{margin:0;color:#ffda76;letter-spacing:3px;font-size:clamp(18px,3vw,32px)}#pick20>div{display:flex;gap:3vw;width:100%;max-width:1000px;height:55vh}#pick20 button{cursor:pointer;border:2px solid #ffd24a;border-radius:14px;color:#fff;background:#0b3a2a}#pick20>div button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:12px}#pick20 #pickTour20{background:#0a4a5c}#pick20 b{font:italic 900 clamp(22px,4vw,44px) Arial}#pick20 small{color:#ffe39a;font-weight:bold;letter-spacing:2px}#pick20 #pickBack20{padding:10px 28px;background:#ffcd59;color:#092921;font-weight:bold}</style><style>
+#acct21{display:grid;grid-template-columns:1.35fr 1fr 1.25fr;gap:.6em;margin:-.15em 0 1em;align-items:stretch}#kit97 #acct21 input{margin:0;min-width:0}#acct21 input::placeholder{font:800 .72em Arial;letter-spacing:.04em;color:#a9cfc0}
+#acct21 button{min-height:max(38px,2.6em);border-radius:6px;border:1px solid #80bea5;background:#0d5a43;color:#fff;font:900 italic 1em Arial;padding:0 .5em;cursor:pointer;white-space:nowrap}#acct21 button.go{background:linear-gradient(110deg,#ffe38a,#ffb820);color:#08231a;border:0}
+#acct21.on{grid-template-columns:1fr auto;align-items:center;background:#0b6a4988;border:1px solid #ffd76a88;border-radius:6px;padding:.35em .4em .35em .8em}#acct21.on b{font:800 1em/1.25 Arial;color:#dff7ea}#acct21.on button{padding:0 1.2em}#acct21.busy{opacity:.55;pointer-events:none}
+#ttl21.say{font:800 1em/1.25 Arial!important;letter-spacing:0;color:#ffd1a1;min-height:1.94em;display:flex;align-items:center}#ttl21.good{color:#9df0c1}#nick5[readonly]{background:#0b3a2e;color:#ffd76a}
+@media(max-height:460px) and (orientation:landscape){#kit97 h2{margin-bottom:.3em}#kit97 input{margin:.25em 0 .55em}#acct21{margin:0 0 .5em}#acct21 button{min-height:34px}}
 #open21{position:fixed;right:calc(4vw + env(safe-area-inset-right));top:max(11vh,54px);z-index:6;padding:.7em 1.15em;border:2px solid #ffd76a;border-radius:10px;background:linear-gradient(120deg,#0b6a49,#04291f);color:#fff;font:900 italic clamp(13px,2.7vh,19px) Arial;letter-spacing:.02em;box-shadow:0 6px 18px #0008;cursor:pointer}
 #open21 small{display:block;font:800 .6em Arial;letter-spacing:.14em;color:#ffd76a;margin-top:.2em}#open21[hidden],#carpa21[hidden]{display:none}
 #carpa21{position:fixed;left:0;top:0;bottom:0;width:min(50vw,560px);z-index:38;overflow:auto;padding:max(14px,2.4vh) 20px 22px calc(20px + env(safe-area-inset-left));background:linear-gradient(90deg,#03201aFA 82%,#03201aE0);border-right:3px solid #ffd76a;color:#fff;font:15px/1.35 Arial,sans-serif;touch-action:pan-y;overscroll-behavior:contain}
@@ -6057,10 +6065,10 @@ const garage21=(()=>{
  }
  let tints=store.get('pinturas',[])||[];if(!Array.isArray(tints))tints=[];const tintOf=c=>{const t=store.get('pintura.'+c,'');return t&&tints.includes(c+':'+t)&&CARROS21[c]?.pinturas?.[t]?t:''},ride=(c,t)=>kit5.vehicle(shown=c,shownT=t??tintOf(c));let shownT='';
  // pinturas que se ganan en una pista, solo si ya tienes ese carro
- function paintWon(track){const out=[];for(const c of won)for(const [t,v] of Object.entries(CARROS21[c].pinturas||{}))if(v.pista===track&&!tints.includes(c+':'+t)){tints.push(c+':'+t);store.set('pintura.'+c,t);if(car===c)kit5.vehicle(c,t);out.push(v.nombre+' · '+CARROS21[c].nombre)}if(out.length)store.set('pinturas',tints);return out}
+ function paintWon(track){const out=[];for(const c of won)for(const [t,v] of Object.entries(CARROS21[c].pinturas||{}))if(v.pista===track&&!tints.includes(c+':'+t)){tints.push(c+':'+t);store.set('pintura.'+c,t);if(car===c)kit5.vehicle(c,t);out.push(v.nombre+' · '+CARROS21[c].nombre)}if(out.length){store.set('pinturas',tints);save()}return out}
  const plano=v=>String(v||'').normalize('NFD').replace(/[^A-Za-z0-9]/g,'').toUpperCase();
  // campeón del GP: gana el Fórmula 67 y, si entró con PIN de un negocio con carro propio, también ese
- function win(marca,campeon){const n=plano(marca),out=Object.keys(CARROS21).filter(k=>{const v=CARROS21[k];return !won.includes(k)&&(campeon||v.terminar)&&(!v.marca||n&&n.includes(plano(v.marca)))});if(out.length){won.push(...out);store.set('carros',won)}return out}
+ function win(marca,campeon){const n=plano(marca),out=Object.keys(CARROS21).filter(k=>{const v=CARROS21[k];return !won.includes(k)&&(campeon||v.terminar)&&(!v.marca||n&&n.includes(plano(v.marca)))});if(out.length){won.push(...out);store.set('carros',won);save()}return out}
  const pictures=new Map();
  function picture(src,done){let im=pictures.get(src);if(!im){im=new Image();im.src=src;pictures.set(src,im)}if(im.complete&&im.naturalWidth)done(im);else im.addEventListener('load',()=>done(im),{once:true})}
  function swatch(cv,s){
@@ -6081,10 +6089,19 @@ const garage21=(()=>{
  const open=document.createElement('button');open.type='button';open.id='open21';open.innerHTML='LA CARPA<small>SKINS DEL KART</small>';
  document.body.append(open,box);
  for(const e of ['keydown','keyup'])box.addEventListener(e,v=>v.stopPropagation());
- const say=(t,good)=>{const m=$('msg21');m.textContent=t;m.className=good?'good':''};
+ let sayT=0;const title=()=>{const h=$('ttl21');h.textContent=account?'PILOTO '+account.nick:'TU CUENTA';h.className=''};
+ const say=(t,good)=>{const m=$('msg21');m.textContent=t;m.className=good?'good':'';clearTimeout(sayT);if(!t||!box.hidden)return title();const h=$('ttl21');h.textContent=t;h.className='say'+(good?' good':'');if(t!=='Un momento…')sayT=setTimeout(title,7000)};
+ // cuenta en el menú del piloto
+ function menu21(){
+  const a=$('acct21'),n=$('nick5');a.replaceChildren();a.className=account?'on':'';n.readOnly=!!account;if(!$('ttl21').classList.contains('say'))title();
+  if(account){if(n.value!==account.nick){n.value=account.nick;kit5.commit()}const c=won.length,k=mine.length+tints.length;el('b','Cuenta activa · '+c+(c===1?' carro':' carros')+' · '+k+(k===1?' skin':' skins'),a);const x=el('button','SALIR',a);x.type='button';x.onclick=leave;return}
+  const k=el('input',null,a);k.id='key5';k.type='password';k.inputMode='numeric';k.maxLength=12;k.autocomplete='current-password';k.placeholder='CLAVE';k.setAttribute('aria-label','Clave secreta, de 6 a 12 números');
+  const go=el('button','ENTRAR',a,'go'),nu=el('button','CREAR CUENTA',a);go.type=nu.type='button';go.onclick=()=>enter('entrar',n,k);nu.onclick=()=>enter('crear',n,k);
+  k.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();k.blur();enter('entrar',n,k)}})
+ }
  function el(tag,text,parent,cls){const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;parent.append(e);return e}
  function paint(){
-  if(box.hidden)return;const row=$('cars21');row.replaceChildren();
+  menu21();if(box.hidden)return;const row=$('cars21');row.replaceChildren();
   for(const v of cars){const own=!v.id||won.includes(v.id),b=el('button',null,row,'sk21 car21'+(v.id===car?' on':'')+(own?'':' lock'));b.type='button';const cv=el('canvas',null,b);cv.width=200;cv.height=84;side(cv,v.id,current(),own);el('b',v.nombre,b);el('small',v.id===car?'EN USO':own?'Tuyo':v.nota,b);
    b.onclick=()=>{ride(v.id);if(own){car=v.id;store.set('carro',car);say(v.nombre+' listo para correr.',true)}else say('Vista previa. '+v.como);paint()}}
   const list=$('list21'),info=CARROS21[shown],fixed=info?.fijo,own=info?.pinturas;list.replaceChildren();$('fix21').hidden=!fixed;list.hidden=!!fixed&&!own;
@@ -6097,26 +6114,27 @@ const garage21=(()=>{
   }
   const a=$('acc21');a.replaceChildren();const f=el('form',null,a);
   if(account){
-   const r=el('div',null,f,'who21');el('b','PILOTO '+account.nick,r);const x=el('button','Salir',r);x.type='button';x.onclick=()=>{const t=account.t;logout();say('Cerraste tu cuenta en este dispositivo.');cloud10.skins('salir',{t}).catch(()=>{})};
+   const r=el('div',null,f,'who21');el('b','PILOTO '+account.nick,r);const x=el('button','Salir',r);x.type='button';x.onclick=leave;
+   if(loose().length)el('p',won.length+(won.length===1?' carro':' carros')+(tints.length?' y '+tints.length+(tints.length===1?' pintura':' pinturas'):'')+(store.get('de','')===account.nick?' en tu cuenta.':' en este dispositivo, sin guardar todavía en tu cuenta.'),f);
    const l=el('label','CÓDIGO DEL LOCAL',f),i=el('input',null,l);i.id='code21';i.maxLength=12;i.placeholder='ABCD-EFGH';i.autocomplete='off';i.spellcheck=false;el('button','CANJEAR SKIN',f,'go21');
    f.onsubmit=e=>{e.preventDefault();redeem(i)}
   }else{
-   el('p','Entra con tu nick y tu clave para ver los skins que ganaste en los locales.',f);
-   const l=el('label','NICK',f),n=el('input',null,l);n.maxLength=12;n.value=kit5.profile().nick;n.autocomplete='username';n.spellcheck=false;
-   const l2=el('label','CLAVE SECRETA · 6 A 12 NÚMEROS',f),k=el('input',null,l2);k.type='password';k.inputMode='numeric';k.maxLength=12;k.autocomplete='current-password';
-   const r=el('div',null,f,'two21'),go=el('button','ENTRAR',r,'go21'),nu=el('button','CREAR CUENTA',r);nu.type='button';
-   f.onsubmit=e=>{e.preventDefault();enter('entrar',n,k)};nu.onclick=()=>enter('crear',n,k);
-   el('small','Invéntate la clave. No uses tu cédula ni la compartas.',f,'tip21')
+   el('p','Con tu cuenta llevas tus carros y skins a cualquier dispositivo y canjeas los códigos de los locales.',f);
+   const go=el('button','ENTRAR O CREAR CUENTA',f,'go21');go.type='button';go.onclick=()=>{toggle(false);$('key5')?.focus()}
   }
  }
- async function ask(f){if(busy)return;busy=true;box.classList.add('busy');say('Un momento…');try{await f()}catch(e){say(/HTTP 404/.test(e.message)?'Las cuentas todavía no están activadas.':'Sin conexión. Intenta de nuevo.')}finally{busy=false;box.classList.remove('busy')}}
+ const leave=()=>ask(async()=>{let kept=false;try{kept=await prizes()}catch{}
+    if(!account)return say('Tu sesión ya había vencido.');const t=account.t;if(kept)clearWon();logout();say(kept||!loose().length?'Cerraste tu cuenta en este dispositivo.':'Cerraste tu cuenta. Tus carros siguen guardados en este dispositivo.');cloud10.skins('salir',{t}).catch(()=>{})});
+ async function ask(f){if(busy)return;busy=true;box.classList.add('busy');$('acct21').classList.add('busy');say('Un momento…');try{await f()}catch(e){say(/HTTP 404/.test(e.message)?'Las cuentas todavía no están activadas.':'Sin conexión. Intenta de nuevo.')}finally{busy=false;box.classList.remove('busy');$('acct21').classList.remove('busy')}}
  const enter=(op,n,k)=>ask(async()=>{
-  if(!/^\d{6,12}$/.test(k.value))return say('La clave debe tener de 6 a 12 números.');
+  if(!/^\d{6,12}$/.test(k.value))return say('Invéntate una clave de 6 a 12 números. No uses tu cédula.');
   const r=await cloud10.skins(op,{n:n.value,k:k.value});
   const why={nick:'El nick debe tener de 3 a 12 letras o números.',clave:'Esa clave es muy fácil. Escoge otra.',ocupado:'Ese nick ya tiene cuenta. Si es tuyo, toca ENTRAR.',no:'Nick o clave incorrectos.',espera:'Muchos intentos. Espera 15 minutos.'}[r.estado];
   if(why||r.estado!=='ok')return say(why||'No se pudo entrar.');
   account={nick:r.nick,t:r.t};store.set('cuenta',account);keep(r);const nk=$('nick5');if(nk&&nk.value!==r.nick){nk.value=r.nick;kit5.commit()}
-  paint();say(op==='crear'?'¡Cuenta creada! Ya puedes canjear códigos.':mine.length?'¡Hola, '+r.nick+'! Tienes '+mine.length+(mine.length===1?' skin.':' skins.'):'¡Hola, '+r.nick+'! Aún no tienes skins de locales.',true)
+  let kept=false;try{kept=await prizes()}catch{}
+  paint();const have=[won.length&&won.length+(won.length===1?' carro':' carros'),mine.length+tints.length&&(mine.length+tints.length)+(mine.length+tints.length===1?' skin':' skins')].filter(Boolean).join(' y ');
+  say(op==='crear'?'¡Cuenta creada!'+(kept&&have?' Ya guardé tus '+have+'.':' Ya puedes canjear códigos.'):'¡Hola, '+r.nick+'! '+(have?'Tienes '+have+'.':'Aún no tienes carros ni skins ganados.')+(kept?'':' Los carros ganados no se pudieron revisar. Intenta más tarde.'),kept||op==='crear')
  });
  const redeem=i=>ask(async()=>{
   const c=i.value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length!==8)return say('El código tiene 8 letras y números.');
@@ -6125,12 +6143,25 @@ const garage21=(()=>{
   if(r.estado!=='ok')return say({no:'Ese código no existe. Revísalo.',usado:'Ese código ya lo usó otro piloto.',tuyo:'Ya canjeaste ese código.',ya:'Ya tienes «'+(r.nombre||'ese skin')+'». El código sigue sin usar: puedes regalarlo.',vencido:'Ese código ya venció.',pausa:'Ese skin está pausado.',espera:'Muchos intentos. Espera 15 minutos.'}[r.estado]||'No se pudo canjear.');
   keep(r);wear(r.skin.id);say('¡Skin desbloqueado! «'+r.skin.nombre+'» ya está en tu kart.',true)
  });
- function sync(){if(!account)return;cloud10.skins('mis',{t:account.t}).then(r=>{if(r.estado==='sesion'){logout();return}if(r.estado==='ok'){keep(r);paint()}}).catch(()=>{})}
+ // Carros y pinturas ganadas: se guardan en la cuenta y se juntan entre dispositivos. «de» = cuenta dueña de lo que hay en este aparato.
+ const loose=()=>[...won,...tints],real=k=>{const [c,t]=String(k).split(':');return Object.hasOwn(CARROS21,c)&&(!t||!!CARROS21[c].pinturas?.[t])};
+ function clearWon(){for(const c of won)store.set('pintura.'+c,null);won=[];tints=[];car='';for(const k of ['carros','pinturas','carro','de'])store.set(k,null);ride('')}
+ async function prizes(){
+  if(!account)return false;const who=account.nick,t=account.t,de=store.get('de','');if(de&&de!==who)clearWon();
+  const r=await cloud10.skins('premio',{t,p:loose()});if(account?.t!==t)return false;
+  if(r?.estado==='sesion'){logout();return false}if(r?.estado!=='ok'||!Array.isArray(r.premios))return false;
+  const n=won.length+tints.length;for(const k of r.premios)if(real(k)){const q=k.includes(':')?tints:won;if(!q.includes(k))q.push(k)}
+  store.set('de',who);store.set('carros',won);store.set('pinturas',tints);if(won.length+tints.length>n)paint();return true
+ }
+ const save=()=>{if(account)prizes().catch(()=>{})};
+ function sync(){if(!account)return;save();cloud10.skins('mis',{t:account.t}).then(r=>{if(r.estado==='sesion'){logout();return}if(r.estado==='ok'){keep(r);paint()}}).catch(()=>{})}
  const inMenu=()=>state==='menu'&&document.getElementById('panel').classList.contains('config97')&&!document.getElementById('panel').hidden&&$('home97').hidden&&$('gp97').hidden&&!exhibit;
  function toggle(v){box.hidden=!v;document.body.classList.toggle('carpa21',v);ride(car);if(v){say('');paint();sync()}}
  open.onclick=()=>toggle(true);$('close21').onclick=()=>toggle(false);
  setInterval(()=>{const m=inMenu();open.hidden=!m||!box.hidden;if(!m&&!box.hidden)toggle(false)},200);
- kit5.wear(current());ride(car);
- return {win,paint:paintWon,look,current,sign(){const v=CARROS21[shown];return v?{id:shown+shownT,nombre:v.nombre,local:v.pinturas?.[shownT]?.nombre||v.local||'Carro de campeón',logo:''}:current()},refresh(){kit5.wear(current())},inside:()=>!box.hidden,swatch}
+ kit5.wear(current());ride(car);menu21();sync();
+ // un nick con cuenta solo lo usa su dueño; sin conexión no se bloquea a nadie
+ async function nickUsed(){try{const r=await cloud10.skins('libre',{n:kit5.profile().nick,t:account?.t||''});return r?.libre===false?'Ese nick ya tiene dueño. Si es tuyo, entra con tu clave en el menú del piloto. Si no, escoge otro.':''}catch{return ''}}
+ return {nickUsed,logged:()=>!!account,win,paint:paintWon,look,current,sign(){const v=CARROS21[shown];return v?{id:shown+shownT,nombre:v.nombre,local:v.pinturas?.[shownT]?.nombre||v.local||'Carro de campeón',logo:''}:current()},refresh(){kit5.wear(current())},inside:()=>!box.hidden,swatch}
 })();
 </script></body></html>
