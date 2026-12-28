@@ -527,7 +527,7 @@ const cloud10=(()=>{
   if(!configured)throw Error('config');
   const ctl=new AbortController(),alarm=setTimeout(()=>ctl.abort(),12000);
   try{
-   const r=await fetch(host+'/rest/v1/rpc/'+(brand==='skin'?'fx21_':name==='salir'?'fx18_':brand?'fx11_':'fx10_')+name,{method:'POST',headers:{apikey:key,'Content-Type':'application/json'},body:JSON.stringify(args),signal:ctl.signal});
+   const r=await fetch(host+'/rest/v1/rpc/'+(brand==='skin'?'fx21_':brand==='local'?'fx24_':name==='salir'?'fx18_':brand?'fx11_':'fx10_')+name,{method:'POST',headers:{apikey:key,'Content-Type':'application/json'},body:JSON.stringify(args),signal:ctl.signal});
    if(!r.ok)throw Error('HTTP '+r.status);return await r.json()
   }finally{clearTimeout(alarm)}
  }
@@ -542,7 +542,8 @@ const cloud10=(()=>{
   if(!configured)return;
   loading=true;
   try{
-   for(const [t,item] of pending){
+   for(const [t,{q,...item}] of pending){
+    if(q)try{await rpc('puesto',q,'local')}catch(e){if(!/^HTTP/.test(e.message))throw e}
     if(await rpc('meta',item)!=='ok'){banner('La organización debe revisar tu resultado.');continue}
     pending.delete(t);try{localStorage.removeItem(prefix+t)}catch{}
    }
@@ -568,7 +569,7 @@ const cloud10=(()=>{
  function finish(entry){
   if(!active)return;
   const t=active;active='';
-  const item={t,s:entry.pts,v:entry.stat};pending.set(t,item);
+  const item={t,s:entry.pts,v:entry.stat};if(entry.puesto&&promo18)item.q={c:promo18.pin,t,p:entry.puesto,s:entry.pts};pending.set(t,item);
   try{localStorage.setItem(prefix+t,JSON.stringify(item))}catch{}
   banner('Enviando resultado…');refresh().then(()=>{if(pending.size)banner('Envío pendiente. Mantén el juego abierto para reintentar.')})
  }
@@ -1160,7 +1161,7 @@ const kit5=(()=>{
   const g=!!p.race;if(g&&!p.race.rowsFinal)return;
   p.saved5=true;
   if(g){time+=p.race.total;if(!cupTrack97)return}
-  const a=profile(),entry={...a,pts:g?champ97(p).pts:Math.floor(p.score),stat:g?time:Math.floor(p.best)};
+  const a=profile(),entry={...a,pts:g?champ97(p).pts:Math.floor(p.score),stat:g?time:Math.floor(p.best),puesto:g?clamp(champ97(p).pos,1,6):0};
   cloud10.finish(entry)
  }
  function boards(){for(const g of [false,true]){
