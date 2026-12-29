@@ -609,7 +609,7 @@ function fisica(dt,u,gas,brake,hand){
 }
 function pierde(){modo='alto';state='cine';tablero(false);ambiente(.04,null,false);menuFin('SE ACABÓ EL TIEMPO','El rastro de oro se perdió en la neblina.<br>Llevabas '+Math.round((J.prog-SALIDA)/(W.cueva.s-SALIDA)*100)+' % del camino. En el próximo intento el atajo verdadero cambia de letrero.','OTRA VEZ',larga,'SALIR AL MENÚ',salir)}
 function gana(){
- modo='alto';const limpia=J.trampas===0,quedan=J.reloj,total=J.seconds,mejor=+lee('mejor')||0,rec=!mejor||total<mejor;if(rec)guarda('mejor',total.toFixed(3));guarda('moto','1');if(limpia){guarda('oro','1');window.cascoOro26?.()}
+ modo='alto';const limpia=J.trampas===0,quedan=J.reloj,total=J.seconds,mejor=+lee('mejor')||0,rec=!mejor||total<mejor;if(rec)guarda('mejor',total.toFixed(3));guarda('moto','1');if(limpia){guarda('oro','1');window.cascoOro26?.()}window.premio26?.();
  escena('final',()=>{modo='alto';ambiente(.03,null,false);if(limpia){window.casco26.viste(T,piloto.tronco,true);puesto(true);pose(piloto,'puno',2,1);for(let i=0;i<9;i++)polvo.suelta(centroCasco(),12,1.1)}menuFin(limpia?'¡CASCO DE ORO!':'¡RECUPERASTE TU CASCO!',(limpia?'<span style="display:block;width:min(32vh,190px);aspect-ratio:724/470;margin:0 auto 8px;border-radius:14px;border:2px solid #ffd24a;background:url('+window.casco26.LAMINA+') 0 0/200% auto no-repeat"></span>':'')+fmtMs97(total)+(rec?' · <b>¡tu mejor tiempo!</b>':' · mejor '+fmtMs97(mejor))+'<br>Te sobraron '+quedan.toFixed(1).replace('.',',')+' s<br><br><b>Ganaste la moto de motocross.</b><br>'+(limpia?'<b>Ganaste el casco de oro:</b> escógelo en COLOR DEL CASCO.':'Caíste '+J.trampas+(J.trampas>1?' veces':' vez')+' con el jaguar. Llega sin caer y ganas el casco de oro.'),'MENÚ',salir,'CORRER OTRA VEZ',larga)})
 }
 function guia(dt){
@@ -695,10 +695,16 @@ window.selva26=(()=>{
 const K=window.historiaNino.taller,PI=Math.PI,id=k=>document.getElementById(k);
 try{localStorage.removeItem('fx26.bosque');localStorage.removeItem('fx26.auto')}catch{} // ajustes de los niveles viejos
 const {lerp,ease,clamp,azar}=K;
-let T,mv,mgente,mpiso,lejos=null;
+let T,mv,mgente,mpiso,mloma,lejos=null;
+const G29=window.grano29={value:1};
+function grano(m){const antes=m.onBeforeCompile;m.onBeforeCompile=(s,r)=>{antes(s,r);s.uniforms.uG29=G29;
+ s.vertexShader='varying vec3 vG29;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvG29=(modelMatrix*vec4(transformed,1.)).xyz;');
+ s.fragmentShader='uniform float uG29;\nvarying vec3 vG29;\nfloat h29(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}\nfloat n29(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h29(i),h29(i+vec2(1.,0.)),f.x),mix(h29(i+vec2(0.,1.)),h29(i+1.),f.x),f.y);}\n'+s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n{vec2 q=mod(vG29.xz+vG29.y*.7,289.);float a=n29(q*.22),b=n29(q*1.1);diffuseColor.rgb*=mix(1.,.62+.52*a+.28*b,uG29);}')};
+ m.customProgramCacheKey=()=>'loma29';return m}
 const tour=()=>!race97||tour97,gp=()=>!!race97&&!filo14();
 let floras=null;
 function prepara(t){if(T)return;T=t;K.usa(T);mv=K.tuerce(new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}),true);mpiso=K.tuerce(new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}));
+ mloma=grano(K.tuerce(new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide})));
  mgente=new T.MeshLambertMaterial({vertexColors:true});mgente.onBeforeCompile=s=>{s.uniforms.uT=K.U.uT;s.vertexShader='uniform float uT;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n#ifdef USE_INSTANCING\nfloat fg=instanceMatrix[3].x*3.1+instanceMatrix[3].z*5.7;transformed.y+=max(0.,sin(uT*5.+fg))*.13;transformed.x+=sin(uT*2.3+fg)*.04;\n#endif')};mgente.customProgramCacheKey=()=>'gente26'}
 function flora(){if(floras)return floras;const F=floras=K.flora(.36),r=azar(41);
  // bejucos que cuelgan de la peña
@@ -721,7 +727,7 @@ function tramo(world,begin,end,hitos=[]){
  for(const sd of [-1,1]){const V=[],C=[],I=[],A=new T.Color(),B=new T.Color(),LS=[11.6,14,18,24,32,42];let ant=-1;
   for(let s=begin;s<=end+.1;s+=4){if(barranco(s)&&barranco(s-4)&&barranco(s+4)){ant=-1;continue}const b=V.length/3;let tope=0;for(let j=0;j<LS.length;j++){let l=LS[j];if(j&&(tope||(q=>!libre(q.x,q.z,l*.93))(point(s,sd*l)))){tope||=LS[j-1];l=tope}const q=suelo(s,sd*l);V.push(q.x,q.y-(tope&&j===LS.length-1?1:0),q.z);A.set('#4e7a34').lerp(B.set('#24562c'),clamp((l-11)/18,0,1)).multiplyScalar(.9+.18*Math.sin(s*.7+j*2));C.push(A.r,A.g,A.b)}
    if(ant>=0)for(let j=0;j<LS.length-1;j++)I.push(ant+j,ant+j+1,b+j,ant+j+1,b+j+1,b+j);ant=b}
-  if(I.length){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(V,3));g.setAttribute('color',new T.Float32BufferAttribute(C,3));g.setIndex(I);g.computeVertexNormals();world.add(new T.Mesh(g,mpiso))}}
+  if(I.length){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(V,3));g.setAttribute('color',new T.Float32BufferAttribute(C,3));g.setIndex(I);g.computeVertexNormals();world.add(new T.Mesh(g,mloma))}}
  // bosque: [planta, desde, ancho, probabilidad, aire a la pista]
  const FR=[['helecho',6.5,1.5,.5,6.4],['mata',6.7,2.4,.8,6.5],['heliconia',7,2.6,.42,6.8],['platano',7.8,2.8,.26,7.4],['chontaduro',8,5,.36,7.2],['arco',8.8,1.8,.3,8],['guadua',8.6,5,.16,8],['yarumo',9,6,.13,7.8],['frondoso',10.5,7,.42,8.6],['mata',9.5,7,.6,8],['ceiba',14,9,.07,12],['frondoso',18,14,.5,14],['arco',17,16,.24,13]];
  // GP de Limón: solo chontaduro y plátano, por tramos que se alternan como en la siembra original
