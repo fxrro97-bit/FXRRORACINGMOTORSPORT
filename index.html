@@ -459,6 +459,7 @@ const brand11=(()=>{
  function swap(img,logo=null){
   const wide=paisaje12.paint(logo,img,current?.nombre);
   poster=img||logo?wide:null;
+  window.marcaTrib=logo||img;window.drawSquares?.();
   if(maps.sign){drawBridge(maps.sign.image.getContext('2d'));maps.sign.needsUpdate=true}
  }
  async function readArt(url){
