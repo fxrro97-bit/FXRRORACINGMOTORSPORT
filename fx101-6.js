@@ -206,7 +206,7 @@ const REP={cad:[.1,0,.02],rod:[.185,.045,-.36],tob:[.19,-.05,-.79]};
 function hazPiloto(fuente){
  // fuente: el piloto del kart que ya está vestido (para sentarlo en la moto del garaje)
  const p=kit5.profile(),rig=fuente?new T.Group():kit5.dress(window.modelo26.rig(),{num:p.num,color:p.color,helm:p.helm,auto:'',tinte:'',piloto:''});
- if(fuente){const c=fuente.clone(true);c.visible=true;for(const h of [...c.children])if(h.name==='Jaguar23'||h.name==='Panuelo23')c.remove(h);c.getObjectByName('Malla_Piloto').traverse(o=>o.visible=true);rig.add(c)}
+ if(fuente){const c=fuente.clone(true);c.visible=true;rig.add(c)}
  rig.visible=true;rig.updateMatrixWorld(true);
  const orig=rig.getObjectByName('Piloto'),malla=rig.getObjectByName('Malla_Piloto'),inv=orig.matrixWorld.clone().invert();
  const g=new T.Group(),tronco=new T.Group();g.add(tronco);tronco.scale.setScalar(1.23);
@@ -221,7 +221,8 @@ function hazPiloto(fuente){
   const m=new T.SkinnedMesh(geo,o.material);m.frustumCulled=false;m.bind(esq,new T.Matrix4());tronco.add(m)});
  // lo demás (brazos, casco, letras) cuelga del tronco
  for(const c of [...orig.children])if(c!==malla)tronco.add(c);
- const casco=tronco.getObjectByName('Carcasa_FXRRO97');tronco.traverse(o=>{o.layers.set(0);if(o.isMesh)o.frustumCulled=false});casco.traverse(o=>o.visible=true);if(!fuente)window.casco26.viste(T,tronco,p.helm===ORO);
+ const casco=tronco.getObjectByName('Carcasa_FXRRO97');// el original
+ tronco.traverse(o=>{if(!fuente)o.layers.set(0);if(o.isMesh)o.frustumCulled=false});if(!fuente)casco.traverse(o=>o.visible=true);if(!fuente)window.casco26.viste(T,tronco,p.helm===ORO);
  const brazos=[-1,1].map(s=>{const b=tronco.getObjectByName('Brazo_'+s),f=tronco.getObjectByName('Antebrazo_'+s),m=tronco.getObjectByName('Guante_'+s);b.quaternion.identity();f.quaternion.identity();m.quaternion.identity();const a=f.position.clone(),c=m.position.clone();return {b,f,m,la:a.length(),lb:c.length(),ua:a.normalize(),ub:c.normalize()}});
  // cabeza con balaclava, para cuando le quitan el casco
  const cab=new T.Group();cab.position.set(0,.625,-.015);tronco.add(cab);const tela=new T.MeshStandardMaterial({color:'#20252b',roughness:.88}),piel=new T.MeshStandardMaterial({color:'#b97a4e',roughness:.7}),neg=new T.MeshStandardMaterial({color:'#24150c',roughness:.3}),bl=new T.MeshStandardMaterial({color:'#fff',roughness:.25});
@@ -263,20 +264,40 @@ function pose(P,tipo,f=0,k=1){
  else if(tipo==='ponerse'){for(const i of [0,1])mano(i,lerp(.12,.17,k),lerp(.12,.62,k),lerp(-.36,-.04,k),1,-.25,-.1)}
 }
 // ---------- la moto en el garaje: el mismo modelo de la historia, montado como vehículo ----------
+// ESCALA: en el juego todo el kart va a 1.23, así que la moto se reduce para quedar como en la historia
+const ESCALA=.78,MOTOS=new WeakMap();
 function garajeMoto(t,model){
- taller.usa(t);const m=hazMoto(),g=new T.Group();g.name='MOTO';
- const placa=[];m.g.traverse(o=>{if(o.isMesh&&o.geometry.type==='PlaneGeometry'&&o.material.map)placa.push(o)});for(const o of placa)o.userData.plate=1;
- // las ruedas pasan a los ejes del kart, para que giren y doblen al correr
- for(const [w,e] of [[m.delante,'frontal'],[m.atras,'trasera']]){w.removeFromParent();w.position.set(0,0,0);w.name='LlantaMOTO';model.getObjectByName('Rueda_D_'+e).add(w)}
- if(m.sombra)m.sombra.removeFromParent();g.add(m.g);model.getObjectByName('Chasis').add(g)
+ taller.usa(t);const m=hazMoto(),g=new T.Group();g.name='MOTO';g.scale.setScalar(ESCALA);
+ m.g.traverse(o=>{if(o.isMesh&&o.geometry.type==='PlaneGeometry'&&o.material.map)o.userData.plate=1});
+ if(m.sombra)m.sombra.removeFromParent();g.add(m.g);model.getObjectByName('Chasis').add(g);MOTOS.set(model,{m,inc:0,ac:0,v:0,t:0})
 }
-// piloto sentado: se hornea la pose a mallas fijas para que se pueda copiar (rivales en línea)
+// el piloto (o el jaguar) se arma a partir del que está puesto; se rehace cada vez que cambia
 function jineteMoto(model){
- const g=model.getObjectByName('MOTO'),orig=model.getObjectByName('Piloto');if(!g||!orig)return;g.getObjectByName('Jinete')?.removeFromParent();
- const P=hazPiloto(orig);P.g.name='Jinete';pose(P,'moto',{gx:0,ac:0});P.g.updateMatrixWorld(true);
- const huesos=[];P.g.traverse(o=>{if(o.isSkinnedMesh)huesos.push(o)});
- for(const o of huesos){o.skeleton.update();const geo=o.geometry.clone(),a=geo.attributes.position,v=new T.Vector3();for(let i=0;i<a.count;i++){v.fromBufferAttribute(a,i);o.applyBoneTransform(i,v);a.setXYZ(i,v.x,v.y,v.z)}geo.deleteAttribute('skinIndex');geo.deleteAttribute('skinWeight');geo.computeVertexNormals();geo.computeBoundingSphere();const fija=new T.Mesh(geo,o.material);o.parent.add(fija);o.removeFromParent()}
- P.raiz.removeFromParent();g.add(P.g)
+ const g=model.getObjectByName('MOTO'),orig=model.getObjectByName('Piloto'),E=MOTOS.get(model);if(!g||!orig||!E)return;g.getObjectByName('Jinete')?.removeFromParent();
+ const P=hazPiloto(orig);P.g.name='Jinete';
+ // con otro nombre: así cambiar de casco o de piloto siempre actúa sobre el original y no sobre esta copia
+ for(const n of ['Carcasa_FXRRO97','Jaguar23','Panuelo23'])for(let o;o=P.g.getObjectByName(n);)o.name=n+'_moto';
+ P.cab.visible=false; // la cabeza con pasamontañas es solo de la historia
+ g.add(P.g);E.P=P;montado(E)
+}
+function montado(E){
+ const {m,P}=E;m.cuerpo.updateMatrix();m.cuerpo.matrix.decompose(P.g.position,P.g.quaternion,P.g.scale);pose(P,'moto',{gx:clamp(E.inc*1.5,-1,1),ac:E.ac})
+}
+// cada cuadro: se inclina en las curvas, levanta la rueda al arrancar y el piloto acompaña
+function animaMoto(model,giro,v,t){
+ const E=MOTOS.get(model);if(!E?.P)return;const {m}=E,dt=clamp(t-E.t,0,.05);E.t=t;
+ const va=Math.abs(v),ac=dt>0?clamp((va-E.v)/dt/9,-1,1):0;E.v=va;const k=1-Math.exp(-dt*8);E.ac+=(ac-E.ac)*k;E.inc+=(clamp(giro,-1,1)*.5*clamp(va/14,0,1)-E.inc)*k;
+ const alza=Math.max(0,E.ac)*.2*clamp(1.3-va/28,0,1);
+ m.cuerpo.rotation.set(alza,0,-E.inc,'YXZ');m.cuerpo.position.set(0,alza*.75+Math.sin(t*26)*.008*clamp(va/20,0,1),0);m.dir.rotation.y=-giro*.42;
+ const r=model.getObjectByName('Rueda_D_trasera')?.rotation.x||0;m.atras.rotation.x=r*.6;m.delante.rotation.x=r*.57;
+ montado(E)
+}
+// copias (rivales en línea, escenas): las mallas con huesos no se pueden clonar, así que se dejan fijas
+function horneaMoto(model){
+ const g=model.getObjectByName('Jinete'),E=MOTOS.get(model);if(!g||!E?.P)return;g.parent.updateMatrixWorld(true);
+ const H=[];g.traverse(o=>{if(o.isSkinnedMesh)H.push(o)});
+ for(const o of H){o.skeleton.update();const geo=o.geometry.clone(),a=geo.attributes.position,v=new T.Vector3();for(let i=0;i<a.count;i++){v.fromBufferAttribute(a,i);o.applyBoneTransform(i,v);a.setXYZ(i,v.x,v.y,v.z)}geo.deleteAttribute('skinIndex');geo.deleteAttribute('skinWeight');geo.computeVertexNormals();geo.computeBoundingSphere();o.parent.add(new T.Mesh(geo,o.material));o.removeFromParent()}
+ E.P.raiz.removeFromParent();MOTOS.delete(model)
 }
 // ---------- la moto de motocross ----------
 function hazMoto(){
@@ -734,7 +755,7 @@ async function abre(){
  }catch(e){console.error(e);en_=false;box.hidden=true;S=null;W=null;state='end';window.menuGP97();alert('No se pudo abrir la historia. Intenta recargar la página.')}
 }
 const taller={copas:l=>une(l.map(([x,y,z,e,s])=>[copa(80,e,e*.78,e,.52,'#5fb23c','#164a24',s),null,M4(x,y,z)])),U,M4,une,hoja,azar,lerp,ease,clamp,tuerce,usa(t){T??=t;U.uTor.value??=new T.Vector2()},flora(d){DET=d;try{return flora()}finally{DET=1}}};
-return {taller,garajeMoto,jineteMoto,abre,pausa,sigue,recoloca:()=>{recoloca();sigue()},salir,get en(){return en_},get estado(){return {modo,t,J,W,S,cam,R,piloto,moto,nino}},salta:()=>salta(),ir:v=>{t=v},avanza:(n,f,dt=1/60)=>{for(let i=0;i<n&&modo==='carrera';i++){const k=f(J,W,en);fisica(dt,k.u,k.a,k.b,k.h)}},prueba:{en,pose:(...a)=>pose(...a),puesto,pasos}}
+return {taller,garajeMoto,jineteMoto,animaMoto,horneaMoto,abre,pausa,sigue,recoloca:()=>{recoloca();sigue()},salir,get en(){return en_},get estado(){return {modo,t,J,W,S,cam,R,piloto,moto,nino}},salta:()=>salta(),ir:v=>{t=v},avanza:(n,f,dt=1/60)=>{for(let i=0;i<n&&modo==='carrera';i++){const k=f(J,W,en);fisica(dt,k.u,k.a,k.b,k.h)}},prueba:{en,pose:(...a)=>pose(...a),puesto,pasos}}
 })();
 // ===== BOSQUE 3D DE LAS PISTAS (Filo de Hambre, Tour Putumayo, Tour en línea y GP de Limón) =====
 // Un solo nivel para todos los equipos. Solo cambia lo que se ve: pista, rivales y tiempos son iguales.
